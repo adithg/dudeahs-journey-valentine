@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Dudeah's Journey</title>
+    <style>
+      :root {
+        --ui-bg: rgba(17, 10, 28, 0.62);
+        --ui-border: rgba(255, 236, 247, 0.28);
+        --ui-text: #fff7f2;
+        --accent: #fca9cf;
+        --accent-2: #b58dff;
+        --panel-shadow: 0 24px 64px rgba(12, 4, 20, 0.48);
+        --panel-glow: 0 0 0 1px rgba(255, 222, 239, 0.18), 0 0 44px rgba(255, 153, 214, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #07070a;
+        font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+        color: var(--ui-text);
+        touch-action: none;
+      }
+
+      #game {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+      }
+
+      #ui,
+      #startScreen,
+      #pauseScreen,
+      #finalScreen,
+      #settingsPanel,
+      #touchControls {
+        position: fixed;
+        z-index: 10;
+      }
+
+      .panel {
+        background: linear-gradient(165deg, rgba(31, 20, 47, 0.82), var(--ui-bg));
+        border: 1px solid var(--ui-border);
+        border-radius: 22px;
+        backdrop-filter: blur(12px);
+        box-shadow: var(--panel-shadow), var(--panel-glow);
+      }
+
+      #startScreen,
+      #pauseScreen,
+      #finalScreen {
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background:
+          radial-gradient(1000px 520px at 50% 18%, rgba(255, 170, 220, 0.16), transparent 70%),
+          radial-gradient(920px 420px at 50% 95%, rgba(130, 100, 255, 0.14), transparent 72%),
+          rgba(8, 6, 14, 0.36);
+      }
+
+      .card {
+        max-width: min(820px, 92vw);
+        padding: clamp(22px, 3.6vw, 34px);
+        text-align: center;
+        line-height: 1.4;
+        animation: popup-in 420ms cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+
+      h1,
+      h2 {
+        margin: 0 0 10px;
+        letter-spacing: 0.02em;
+        text-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: rgba(255, 244, 251, 0.92);
+      }
+
+      .btn,
+      .toggle {
+        background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        color: #24152c;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        font-weight: 800;
+        padding: 11px 18px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(31, 6, 42, 0.32);
+        transition:
+          transform 120ms ease,
+          filter 120ms ease,
+          box-shadow 120ms ease;
+      }
+
+      .btn:hover,
+      .btn:focus-visible {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+        box-shadow: 0 14px 28px rgba(31, 6, 42, 0.4);
+      }
+
+      .btn:active {
+        transform: translateY(1px) scale(0.985);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      #ui {
+        inset: 12px 12px auto 12px;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+      }
+
+      #hud {
+        padding: 10px 12px;
+      }
+
+      #ui .clickable {
+        pointer-events: auto;
+      }
+
+      #settingsPanel {
+        right: 12px;
+        top: 64px;
+        min-width: 258px;
+        display: none;
+        padding: 14px;
+      }
+
+      label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 8px 0;
+      }
+
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #f7a8d3;
+      }
+
+      #touchControls {
+        inset: auto 0 16px 0;
+        display: none;
+        justify-content: space-between;
+        padding: 0 16px;
+        pointer-events: none;
+      }
+
+      .touch-group {
+        display: flex;
+        gap: 10px;
+      }
+
+      .touch-btn {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        border: 1px solid var(--ui-border);
+        background: rgba(255, 255, 255, 0.14);
+        color: white;
+        font-size: 22px;
+        pointer-events: auto;
+      }
+
+      @media (max-width: 900px) {
+        #touchControls {
+          display: flex;
+        }
+      }
+
+      @keyframes popup-in {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" aria-label="Dudeah's Journey game canvas"></canvas>
+
+    <div id="ui">
+      <div id="hud" class="panel">
+        <strong id="levelName">Memory 1</strong>
+        <div id="hudInfo">Hearts: 0</div>
+      </div>
+      <div class="row clickable">
+        <button id="pauseBtn" class="btn">Pause</button>
+        <button id="settingsBtn" class="btn">Settings</button>
+      </div>
+    </div>
+
+    <div id="settingsPanel" class="panel">
+      <h3 style="margin: 0 0 8px">Settings</h3>
+      <label>
+        Music
+        <input id="musicToggle" type="checkbox" />
+      </label>
+      <label>
+        SFX
+        <input id="sfxToggle" type="checkbox" />
+      </label>
+      <label>
+        Haptics
+        <input id="hapticsToggle" type="checkbox" />
+      </label>
+    </div>
+
+    <section id="startScreen">
+      <div class="card panel">
+        <h1>Dudeah's Journey</h1>
+        <p>A Valentine memory-platformer across 10 shared worlds.</p>
+        <p>Move: A/D or arrows. Jump: Space, W, or Up. Mobile: on-screen buttons.</p>
+        <button id="startBtn" class="btn">Start Journey</button>
+      </div>
+    </section>
+
+    <section id="pauseScreen" style="display: none">
+      <div class="card panel">
+        <h2>Paused</h2>
+        <p>Breathe, then continue the memory.</p>
+        <button id="resumeBtn" class="btn">Resume</button>
+      </div>
+    </section>
+
+    <section id="finalScreen" style="display: none">
+      <div class="card panel">
+        <h2>Will you be my valentine?</h2>
+        <p id="finalText">In all my years of my life did I never think I would find someone as amazing as you to be my valentine. There's no one else I would rather share this memory with. As you see, we've made so many awesome memories, and I know we'll only make more. Happy valentines day Bun &lt;3</p>
+        <button id="replayBtn" class="btn">Replay Journey</button>
+      </div>
+    </section>
+
+    <div id="touchControls">
+      <div class="touch-group">
+        <button class="touch-btn" id="leftBtn">◀</button>
+        <button class="touch-btn" id="rightBtn">▶</button>
+      </div>
+      <div class="touch-group">
+        <button class="touch-btn" id="jumpBtn">⤒</button>
+      </div>
+    </div>
+
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>
